@@ -1,0 +1,102 @@
+<div id="navigation-progress" transition:persist="navigation-progress" aria-hidden="true" hidden>
+  <div class="navigation-progress-bar"></div>
+</div>
+
+<script>
+  const progress = document.getElementById("navigation-progress")!
+  let activeSignal: AbortSignal | undefined
+  let hideTimer: ReturnType<typeof setTimeout> | undefined
+
+  const reset = () => {
+    clearTimeout(hideTimer)
+    hideTimer = undefined
+    activeSignal = undefined
+    progress.hidden = true
+    delete progress.dataset.complete
+  }
+
+  const cancel = (signal: AbortSignal) => {
+    if (activeSignal === signal) reset()
+  }
+
+  document.addEventListener("astro:before-preparation", (event) => {
+    reset()
+    // Restart the animation even when another navigation is still in flight.
+    void progress.offsetWidth
+    activeSignal = event.signal
+    progress.hidden = false
+
+    event.signal.addEventListener("abort", () => cancel(event.signal), { once: true })
+    queueMicrotask(() => {
+      if (event.defaultPrevented || event.signal.aborted) cancel(event.signal)
+    })
+
+    const loader = event.loader
+    event.loader = async () => {
+      try {
+        await loader()
+        // Astro falls back to a full page navigation when preparation is cancelled.
+        if (event.defaultPrevented || event.signal.aborted) cancel(event.signal)
+      } catch (error) {
+        cancel(event.signal)
+        throw error
+      }
+    }
+  })
+
+  document.addEventListener("astro:before-swap", (event) => {
+    const swap = event.swap
+    event.swap = () => {
+      try {
+        swap()
+      } finally {
+        // An older navigation must not finish a newer navigation's indicator.
+        if (activeSignal === event.signal) {
+          activeSignal = undefined
+          progress.dataset.complete = ""
+          hideTimer = setTimeout(reset, 180)
+        }
+      }
+    }
+  })
+
+  window.addEventListener("pagehide", reset)
+</script>
+
+<style>
+  #navigation-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 9999;
+    height: 2px;
+    pointer-events: none;
+  }
+
+  .navigation-progress-bar {
+    height: 100%;
+    background: var(--ui-text);
+    transform-origin: left;
+    animation: navigation-progress 12s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  #navigation-progress[data-complete] .navigation-progress-bar {
+    animation: none;
+    transform: scaleX(1);
+  }
+
+  @keyframes navigation-progress {
+    from {
+      transform: scaleX(0.08);
+    }
+    to {
+      transform: scaleX(0.9);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .navigation-progress-bar {
+      animation: none;
+      transform: scaleX(0.35);
+    }
+  }
+</style>

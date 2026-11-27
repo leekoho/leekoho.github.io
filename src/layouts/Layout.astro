@@ -4,6 +4,7 @@ import Footer from "@/components/Footer"
 import Header from "@/components/header/Header"
 import ThemeSwitcher from "@/components/header/ThemeSwitcher"
 import ThemeScript from "@/components/header/ThemeScript.astro"
+import NavigationProgress from "@/components/NavigationProgress.astro"
 import { SITE_TITLE, SITE_DESCRIPTION } from "@/consts"
 import "../styles/global.css"
 import { ClientRouter } from "astro:transitions"
@@ -34,6 +35,7 @@ const canonicalURL = new URL(Astro.url.pathname.replace(/\/?$/, "/"), Astro.site
     <ClientRouter />
   </head>
   <body class="overflow-x-clip">
+    <NavigationProgress />
     <div class="mx-auto flex min-h-svh w-full max-w-3xl flex-col border-x border-border bg-background">
       <Header pathname={Astro.url.pathname.replace(/\/$/, "") || "/"}>
         <ThemeSwitcher client:load />
