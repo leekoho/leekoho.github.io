@@ -43,7 +43,7 @@ export default function PostList({
                   <Item
                     className="flex-nowrap items-start gap-3 rounded-none border-0 px-4 py-6 text-foreground no-underline hover:bg-hover focus-visible:-outline-offset-4 sm:gap-4 sm:px-6"
                     render={
-                      <a href={`/posts/${post.id}`}>
+                      <a href={`/posts/${post.id}/`}>
                         <ItemContent className="min-w-0 flex-1 gap-0">
                           <ItemTitle className="block w-full text-base leading-7 font-medium text-pretty wrap-anywhere">{post.title}</ItemTitle>
                           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-5 text-muted-foreground">

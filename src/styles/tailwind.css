@@ -1,12 +1,11 @@
 @import "tailwindcss";
 /*@import "tw-animate-css";*/
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Geist Variable", sans-serif;
+  --font-sans: var(--font-geist), var(--font-cjk), sans-serif;
   --font-mono: var(--font-code), var(--font-cjk), ui-monospace, monospace;
   --color-background: var(--ui-bg);
   --color-background-muted: var(--ui-bg-soft);

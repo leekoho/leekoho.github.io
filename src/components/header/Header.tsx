@@ -6,9 +6,9 @@ import { PROFILE } from "@/consts"
 
 export default function Header({ pathname, children }: { pathname: string; children: ReactNode }) {
   const links = [
-    { href: "/posts", label: "Posts" },
-    { href: "/tags", label: "Tags" },
-    { href: "/about", label: "About" },
+    { href: "/posts/", label: "Posts" },
+    { href: "/tags/", label: "Tags" },
+    { href: "/about/", label: "About" },
   ]
   return (
     <header className="page-rule relative z-20 flex h-16 items-center gap-3 px-4 sm:gap-6 sm:px-6">
@@ -29,9 +29,7 @@ export default function Header({ pathname, children }: { pathname: string; child
             key={href}
             className={clsx(
               "relative flex items-center text-sm tracking-wide  no-underline hover:text-foreground",
-              pathname === href || pathname.startsWith(`${href}/`)
-                ? "text-foreground"
-                : "text-muted-foreground",
+              pathname.startsWith(href) ? "text-foreground" : "text-muted-foreground",
             )}
             href={href}
           >
